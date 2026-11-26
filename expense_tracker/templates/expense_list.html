@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>All Expenses</h2>
+
+<form method="get" class="filters">
+  <input type="text" name="q" placeholder="Search title..." value="{{ q }}">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}
+      <option value="{{ c.id }}" {% if selected == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn">Filter</button>
+</form>
+
+<div class="card">
+<table>
+  <tr><th>Date</th><th>Title</th><th>Category</th><th>Amount</th><th>Action</th></tr>
+  {% for e in expenses %}
+  <tr>
+    <td>{{ e.date }}</td>
+    <td>{{ e.title }}</td>
+    <td>{{ e.category }}</td>
+    <td>₹ {{ e.amount }}</td>
+    <td>
+      <a href="{% url 'edit_expense' e.pk %}">Edit</a> |
+      <a href="{% url 'delete_expense' e.pk %}">Delete</a>
+    </td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="5">No expenses found.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

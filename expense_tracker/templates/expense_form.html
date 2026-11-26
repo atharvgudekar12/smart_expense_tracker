@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card narrow">
+  <h2>{{ heading }}</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <p id="ai-hint" class="hint"></p>
+    <button class="btn">Save</button>
+    <a href="{% url 'expense_list' %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // AI suggestion: when you finish typing the title, ask the server for a category
+  const titleBox = document.getElementById("id_title");
+  const catBox = document.getElementById("id_category");
+  titleBox.addEventListener("blur", async () => {
+    const title = titleBox.value.trim();
+    if (!title || catBox.value) return;       // do nothing if user already chose
+    const res = await fetch("{% url 'suggest_category' %}?title=" + encodeURIComponent(title));
+    const data = await res.json();
+    if (data.category) {
+      catBox.value = data.category_id;
+      document.getElementById("ai-hint").textContent = "🤖 AI suggests: " + data.category;
+    }
+  });
+</script>
+{% endblock %}

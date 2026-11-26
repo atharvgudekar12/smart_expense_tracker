@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+
+{% if alert %}<div class="message error">⚠️ {{ alert }}</div>{% endif %}
+
+<div class="grid">
+  <div class="card stat"><p>This Month</p><h3>₹ {{ total }}</h3></div>
+  <div class="card stat"><p>Last Month</p><h3>₹ {{ last_total }}</h3></div>
+  <div class="card stat"><p>AI Forecast (month end)</p><h3>₹ {{ forecast }}</h3></div>
+</div>
+
+{% if budget %}
+<div class="card">
+  <p>Budget: ₹ {{ budget.monthly_limit }} ({{ budget_percent }}% used)</p>
+  <div class="bar"><div class="fill" style="width: {{ budget_percent }}%"></div></div>
+</div>
+{% endif %}
+
+<div class="grid two">
+  <div class="card">
+    <h3>Spending by Category</h3>
+    {% if cat_data %}
+      <canvas id="catChart"></canvas>
+    {% else %}
+      <p>No expenses this month yet.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>🤖 AI Insights</h3>
+    <ul>
+      {% for t in tips %}<li>{{ t }}</li>
+      {% empty %}<li>Add some expenses to get smart tips.</li>{% endfor %}
+    </ul>
+    <h3>Recent Expenses</h3>
+    <ul>
+      {% for e in recent %}
+        <li>{{ e.date }} - {{ e.title }} - <b>₹ {{ e.amount }}</b> ({{ e.category }})</li>
+      {% empty %}<li>Nothing yet.</li>{% endfor %}
+    </ul>
+    <a class="btn" href="{% url 'add_expense' %}">+ Add Expense</a>
+  </div>
+</div>
+
+{{ cat_data|json_script:"cat-data" }}
+{% endblock %}
+
+{% block scripts %}
+{% if cat_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const data = JSON.parse(document.getElementById("cat-data").textContent);
+  new Chart(document.getElementById("catChart"), {
+    type: "doughnut",
+    data: {
+      labels: data.map(d => d.name),
+      datasets: [{ data: data.map(d => d.total) }]
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}
